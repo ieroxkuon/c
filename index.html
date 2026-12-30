@@ -93,6 +93,12 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 }
 .qrbox img{display:block;width:100%;max-width:300px;height:auto;border-radius:12px}
 .qrnote{color:var(--muted);font-size:.92rem;text-align:center;margin:0}
+.copy{
+  font:inherit;font-size:1.08rem;font-weight:700;min-height:60px;border-radius:16px;cursor:pointer;
+  border:1.5px solid var(--accent);background:transparent;color:var(--accent);
+  -webkit-tap-highlight-color:transparent;
+}
+.copy:active{transform:scale(.99)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -150,6 +156,8 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
       <div class="row"><span>Chủ tài khoản</span><strong>TRAN THAI CUONG</strong></div>
     </div>
 
+    <button type="button" class="copy" id="copy">Sao chép số tài khoản</button>
+
     <div class="qrbox">
       <img id="qr" data-src="https://img.vietqr.io/image/970422-0899829008-qr_only.png?accountName=TRAN%20THAI%20CUONG" width="300" height="300" alt="Mã QR chuyển khoản MB Bank, số tài khoản 0899829008, chủ tài khoản TRAN THAI CUONG" decoding="async">
     </div>
@@ -181,6 +189,26 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 
   pay.addEventListener("click", function(e){
     if (e.target === pay) payClose.click();
+  });
+
+  document.getElementById("copy").addEventListener("click", function(){
+    var btn = this;
+    var num = "0899829008";
+    function done(){
+      btn.textContent = "Đã sao chép: " + num;
+      setTimeout(function(){ btn.textContent = "Sao chép số tài khoản"; }, 1800);
+    }
+    function fallback(){
+      var t = document.createElement("textarea");
+      t.value = num; t.setAttribute("readonly", "");
+      t.style.position = "fixed"; t.style.opacity = "0";
+      document.body.appendChild(t); t.select();
+      try { document.execCommand("copy"); done(); } catch(e) { btn.textContent = "Số tài khoản: " + num; }
+      document.body.removeChild(t);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(num).then(done, fallback);
+    } else { fallback(); }
   });
 })();
 </script>
