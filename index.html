@@ -13,13 +13,13 @@
 :root{
   --bg:#f5f2ea; --card:#fffdf8; --text:#12201e; --muted:#5b6a66;
   --line:#e3ddd0; --accent:#0f6b5c; --accent-ink:#fff; --soft:#eee9dc;
-  --gold:#9a6f28; --focus:#0f6b5c;
+  --focus:#0f6b5c;
 }
 @media (prefers-color-scheme: dark){
   :root{
     --bg:#0e1615; --card:#17221f; --text:#eef4f1; --muted:#a3b3ae;
     --line:#273631; --accent:#4fc3ab; --accent-ink:#05221b; --soft:#1f2e2a;
-    --gold:#d9b26a; --focus:#4fc3ab;
+    --focus:#4fc3ab;
   }
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -30,10 +30,10 @@ body{
   font-size:18px; line-height:1.5; -webkit-font-smoothing:antialiased;
   padding:max(20px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom));
 }
-.wrap{max-width:940px;margin:0 auto;display:grid;gap:18px}
+.wrap{max-width:560px;margin:0 auto;display:grid;gap:16px}
 .card{
   background:var(--card); border:1px solid var(--line); border-radius:24px;
-  padding:clamp(20px,4vw,30px);
+  padding:clamp(20px,4vw,28px);
 }
 /* Hero */
 .hero{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
@@ -42,14 +42,13 @@ body{
   display:grid;place-items:center;border:1px solid var(--line);
 }
 .avatar svg{width:66px;height:66px;color:var(--accent)}
-h1{font-size:clamp(1.9rem,8vw,2.5rem);line-height:1.15;margin:2px 0 0;letter-spacing:-.01em;font-weight:750}
-.sub{margin:0;color:var(--muted);font-size:1.02rem}
+h1{font-size:clamp(1.9rem,8vw,2.5rem);line-height:1.15;margin:0;letter-spacing:-.01em;font-weight:750}
 /* Actions */
 .actions{display:grid;gap:12px}
 .btn{
   display:flex;align-items:center;gap:16px;min-height:72px;padding:14px 20px;
-  border-radius:18px;text-decoration:none;color:var(--text);
-  background:var(--card);border:1.5px solid var(--line);
+  border-radius:18px;text-decoration:none;color:var(--text);font:inherit;text-align:left;cursor:pointer;
+  background:var(--card);border:1.5px solid var(--line);width:100%;
   transition:transform .12s ease, background-color .15s ease, border-color .15s ease;
   -webkit-tap-highlight-color:transparent;
 }
@@ -70,20 +69,35 @@ h1{font-size:clamp(1.9rem,8vw,2.5rem);line-height:1.15;margin:2px 0 0;letter-spa
 .btn--primary .txt small{color:inherit;opacity:.88}
 .btn--primary:hover{filter:brightness(1.05);border-color:var(--accent)}
 :focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:18px}
-/* QR */
-.qr{display:grid;gap:16px}
-h2{font-size:1.3rem;margin:0}
-.muted{color:var(--muted);margin:0;font-size:.98rem}
-.bank{display:grid;gap:10px;padding:16px;border-radius:16px;background:var(--soft)}
+/* Transfer dialog */
+dialog{
+  border:none;padding:0;background:transparent;color:inherit;
+  width:min(92vw,430px);max-width:none;max-height:none;overflow:visible;
+}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.sheet{
+  background:var(--card);border-radius:24px;padding:20px;display:grid;gap:14px;
+  max-height:88vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);
+}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sheet-head h2{font-size:1.28rem;margin:0}
+.close{
+  width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);
+  background:var(--card);color:var(--text);display:grid;place-items:center;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.close svg{width:22px;height:22px}
+.muted{color:var(--muted);margin:0;font-size:.96rem}
+.bank{display:grid;gap:8px;padding:14px 16px;border-radius:16px;background:var(--soft)}
 .row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap}
-.row span{color:var(--muted);font-size:.95rem}
-.row strong{font-size:1.12rem;font-weight:700;letter-spacing:.01em}
+.row span{color:var(--muted);font-size:.93rem}
+.row strong{font-size:1.1rem;font-weight:700}
 .qrbox{
   display:grid;place-items:center;background:#fff;border:1px solid var(--line);
-  border-radius:20px;padding:10px;min-height:240px;
+  border-radius:20px;padding:8px;min-height:220px;
 }
-.qrbox img{display:block;width:100%;max-width:320px;height:auto;border-radius:12px}
-.qrnote{color:var(--muted);font-size:.92rem;text-align:center}
+.qrbox img{display:block;width:100%;max-width:290px;height:auto;border-radius:12px}
+.qrnote{color:var(--muted);font-size:.92rem;text-align:center;margin:0}
 .field{display:grid;gap:8px}
 .field label,.chips-label{font-size:.92rem;color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -103,15 +117,6 @@ input[type="text"]{
   -webkit-tap-highlight-color:transparent;
 }
 .copy:active{transform:scale(.99)}
-footer{color:var(--muted);font-size:.86rem;text-align:center;margin:4px 0 0}
-/* Desktop */
-@media (min-width:860px){
-  body{padding:40px 24px}
-  .wrap{grid-template-columns:1fr 1fr;align-items:start;gap:22px}
-  .hero{grid-column:1}
-  .actions{grid-column:1}
-  .qr{grid-column:2;grid-row:1 / span 2}
-}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -123,7 +128,6 @@ footer{color:var(--muted);font-size:.86rem;text-align:center;margin:4px 0 0}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1-4 4-6 7.5-6s6.5 2 7.5 6"/></svg>
     </div>
     <h1>Trần Thái Cương</h1>
-    <p class="sub">Chạm để kết nối</p>
   </header>
 
   <nav class="actions" aria-label="Liên hệ">
@@ -146,11 +150,24 @@ footer{color:var(--muted);font-size:.86rem;text-align:center;margin:4px 0 0}
       <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 8 8 5.5L20 8"/></svg></span>
       <span class="txt"><strong>Gửi thư Email</strong><small>imindinoteam@gmail.com</small></span>
     </a>
-  </nav>
 
-  <section class="card qr" aria-labelledby="qr-title">
-    <h2 id="qr-title">Chuyển khoản</h2>
-    <p class="muted">Quét mã bằng ứng dụng ngân hàng bất kì. Mã VietQR dùng được cho mọi ngân hàng tại Việt Nam.</p>
+    <button class="btn" type="button" id="payBtn" aria-haspopup="dialog">
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 14h2v6h-2zM14 18h2v2h-2z"/></svg></span>
+      <span class="txt"><strong>Chuyển khoản</strong><small>MB Bank · 0899 829 008</small></span>
+    </button>
+  </nav>
+</main>
+
+<dialog id="pay" aria-labelledby="pay-title">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="pay-title">Chuyển khoản</h2>
+      <button type="button" class="close" id="payClose" aria-label="Đóng">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <p class="muted">Mở ứng dụng ngân hàng bạn đang dùng, chọn quét mã QR và quét mã này. Mã VietQR dùng được cho mọi ngân hàng tại Việt Nam.</p>
 
     <div class="bank">
       <div class="row"><span>Ngân hàng</span><strong>MB Bank</strong></div>
@@ -159,7 +176,7 @@ footer{color:var(--muted);font-size:.86rem;text-align:center;margin:4px 0 0}
     </div>
 
     <div class="qrbox">
-      <img id="qr" src="https://img.vietqr.io/image/970422-0899829008-qr_only.png?accountName=TRAN%20THAI%20CUONG" width="320" height="320" alt="Mã QR chuyển khoản MB Bank, số tài khoản 0899829008, chủ tài khoản TRAN THAI CUONG" loading="lazy" decoding="async">
+      <img id="qr" data-base="https://img.vietqr.io/image/970422-0899829008-qr_only.png?accountName=TRAN%20THAI%20CUONG" width="290" height="290" alt="Mã QR chuyển khoản MB Bank, số tài khoản 0899829008, chủ tài khoản TRAN THAI CUONG" decoding="async">
     </div>
     <p class="qrnote" id="qrnote" hidden>Mã QR chưa tải được. Bạn hãy chuyển khoản thủ công theo thông tin phía trên.</p>
 
@@ -180,38 +197,56 @@ footer{color:var(--muted);font-size:.86rem;text-align:center;margin:4px 0 0}
     </div>
 
     <button type="button" class="copy" id="copy">Sao chép số tài khoản</button>
-  </section>
-
-  <footer>Trần Thái Cương · 0899 829 008</footer>
-</main>
+  </div>
+</dialog>
 
 <script>
 (function(){
-  var BASE = "https://img.vietqr.io/image/970422-0899829008-qr_only.png?accountName=TRAN%20THAI%20CUONG";
+  var pay = document.getElementById("pay");
+  var payBtn = document.getElementById("payBtn");
+  var payClose = document.getElementById("payClose");
   var qr = document.getElementById("qr");
   var note = document.getElementById("qrnote");
   var amount = document.getElementById("amount");
   var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
+  var base = qr.dataset.base;
   var timer;
 
   qr.addEventListener("error", function(){ note.hidden = false; qr.hidden = true; });
   qr.addEventListener("load", function(){ note.hidden = true; qr.hidden = false; });
 
-  function apply(amountValue){
-    var url = BASE;
-    if (amountValue > 0) url += "&amount=" + amountValue;
+  function loadQr(value){
+    var url = base;
+    if (value > 0) url += "&amount=" + value;
     qr.hidden = false;
     qr.src = url;
   }
 
+  payBtn.addEventListener("click", function(){
+    if (typeof pay.showModal === "function") {
+      pay.showModal();
+    } else {
+      pay.setAttribute("open", "");
+    }
+    // QR chỉ tải khi người dùng thật sự cần
+    if (!qr.getAttribute("src")) {
+      loadQr(Number(amount.value.replace(/[^0-9]/g, "")) || 0);
+    }
+  });
+
+  payClose.addEventListener("click", function(){
+    if (typeof pay.close === "function") pay.close(); else pay.removeAttribute("open");
+  });
+
+  pay.addEventListener("click", function(e){
+    if (e.target === pay) payClose.click();
+  });
+
   function setChips(value){
-    var matched = false;
     chips.forEach(function(c){
       var on = value > 0 && Number(c.dataset.amount) === value;
       c.setAttribute("aria-pressed", on ? "true" : "false");
-      if (on) matched = true;
     });
-    // "Không điền" stays active only when no amount is set
     if (value === 0) chips[0].setAttribute("aria-pressed", "true");
   }
 
@@ -220,7 +255,7 @@ footer{color:var(--muted);font-size:.86rem;text-align:center;margin:4px 0 0}
       var v = Number(c.dataset.amount) || 0;
       amount.value = v > 0 ? String(v) : "";
       chips.forEach(function(x){ x.setAttribute("aria-pressed", x === c ? "true" : "false"); });
-      apply(v);
+      loadQr(v);
     });
   });
 
@@ -230,20 +265,18 @@ footer{color:var(--muted);font-size:.86rem;text-align:center;margin:4px 0 0}
     var v = Number(digits) || 0;
     setChips(v);
     clearTimeout(timer);
-    timer = setTimeout(function(){ apply(v); }, 300);
+    timer = setTimeout(function(){
+      if (qr.getAttribute("src")) loadQr(v);
+    }, 300);
   });
 
   document.getElementById("copy").addEventListener("click", function(){
     var btn = this;
     var num = "0899829008";
     function done(){
-      var old = btn.textContent;
       btn.textContent = "Đã sao chép: " + num;
-      setTimeout(function(){ btn.textContent = old; }, 1800);
+      setTimeout(function(){ btn.textContent = "Sao chép số tài khoản"; }, 1800);
     }
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(num).then(done, fallback);
-    } else { fallback(); }
     function fallback(){
       var t = document.createElement("textarea");
       t.value = num; t.setAttribute("readonly", "");
@@ -252,6 +285,9 @@ footer{color:var(--muted);font-size:.86rem;text-align:center;margin:4px 0 0}
       try { document.execCommand("copy"); done(); } catch(e) { btn.textContent = "Số tài khoản: " + num; }
       document.body.removeChild(t);
     }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(num).then(done, fallback);
+    } else { fallback(); }
   });
 })();
 </script>
