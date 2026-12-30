@@ -75,36 +75,36 @@ dialog{
 }
 dialog::backdrop{background:rgba(5,10,18,.6)}
 .sheet{
-  background:var(--card);border-radius:24px;padding:16px;display:grid;gap:12px;
-  max-height:92vh;max-height:92dvh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.28);
+  background:var(--card);border-radius:24px;padding:14px;display:grid;gap:10px;
+  max-height:94vh;max-height:94dvh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.28);
 }
 .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.sheet-head h2{font-size:1.2rem;margin:0}
+.sheet-head h2{font-size:1.15rem;margin:0}
 .close{
-  width:42px;height:42px;border-radius:50%;border:1.5px solid var(--line);
+  width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);
   background:var(--card);color:var(--text);display:grid;place-items:center;cursor:pointer;
   -webkit-tap-highlight-color:transparent;
 }
 .close svg{width:21px;height:21px}
-.bank{display:grid;gap:6px;padding:12px 14px;border-radius:14px;background:var(--soft)}
-.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
-.row span{color:var(--muted);font-size:.92rem}
-.row strong{font-size:1.06rem;font-weight:700}
-.copy{
-  font:inherit;font-size:1.06rem;font-weight:700;min-height:56px;border-radius:16px;cursor:pointer;
-  border:1.5px solid var(--accent);background:transparent;color:var(--accent);
-  -webkit-tap-highlight-color:transparent;
-}
-.copy:active{transform:scale(.99)}
+.bank{display:grid;gap:1px;justify-items:center;text-align:center;padding:9px 12px;border-radius:14px;background:var(--soft)}
+.acct{font-size:1.42rem;line-height:1.2;font-weight:750;letter-spacing:.02em}
+.meta{color:var(--muted);font-size:.92rem;font-weight:600}
 .qrbox{
   display:grid;place-items:center;background:#fff;border:1px solid var(--line);
   border-radius:18px;padding:6px;
 }
-.qrbox img{display:block;width:100%;max-width:250px;height:auto;border-radius:10px}
+.qrbox img{display:block;width:100%;max-width:320px;height:auto;border-radius:10px}
 .qrnote{color:var(--muted);font-size:.9rem;text-align:center;margin:0}
-@media (max-height:640px){
-  .qrbox img{max-width:210px}
-  .sheet{gap:10px;padding:14px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.act{
+  font:inherit;font-size:1rem;font-weight:700;min-height:48px;padding:8px 10px;border-radius:14px;cursor:pointer;
+  border:1.5px solid var(--accent);background:transparent;color:var(--accent);
+  -webkit-tap-highlight-color:transparent;transition:transform .1s ease;
+}
+.act--solid{background:var(--accent);color:var(--accent-ink)}
+.act:active{transform:scale(.98)}
+@media (max-height:700px){
+  .qrbox img{max-width:280px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -161,17 +161,19 @@ dialog::backdrop{background:rgba(5,10,18,.6)}
     </div>
 
     <div class="bank">
-      <div class="row"><span>Ngân hàng</span><strong>MB Bank</strong></div>
-      <div class="row"><span>Số tài khoản</span><strong>0899 829 008</strong></div>
-      <div class="row"><span>Chủ tài khoản</span><strong>TRAN THAI CUONG</strong></div>
+      <strong class="acct">0899 829 008</strong>
+      <span class="meta">MB Bank · TRAN THAI CUONG</span>
     </div>
-
-    <button type="button" class="copy" id="copy">Sao chép số tài khoản</button>
 
     <div class="qrbox">
-      <img id="qr" data-src="https://img.vietqr.io/image/970422-0899829008-qr_only.png?accountName=TRAN%20THAI%20CUONG" width="250" height="250" alt="Mã QR chuyển khoản MB Bank, số tài khoản 0899829008, chủ tài khoản TRAN THAI CUONG" decoding="async">
+      <img id="qr" data-src="https://img.vietqr.io/image/970422-0899829008-qr_only.svg?accountName=TRAN%20THAI%20CUONG" width="320" height="320" alt="Mã QR chuyển khoản MB Bank, số tài khoản 0899829008, chủ tài khoản TRAN THAI CUONG" decoding="async">
     </div>
     <p class="qrnote" id="qrnote" hidden>Mã QR chưa tải được. Vui lòng chuyển khoản theo thông tin phía trên.</p>
+
+    <div class="acts">
+      <button type="button" class="act act--solid" id="copy">Sao chép</button>
+      <button type="button" class="act" id="save">Tải ảnh QR</button>
+    </div>
   </div>
 </dialog>
 
@@ -201,24 +203,68 @@ dialog::backdrop{background:rgba(5,10,18,.6)}
     if (e.target === pay) payClose.click();
   });
 
-  document.getElementById("copy").addEventListener("click", function(){
-    var btn = this;
+  var copyBtn = document.getElementById("copy");
+  var saveBtn = document.getElementById("save");
+
+  function flash(btn, text, back){
+    btn.textContent = text;
+    setTimeout(function(){ btn.textContent = back; }, 1800);
+  }
+
+  copyBtn.addEventListener("click", function(){
+    var btn = copyBtn;
     var num = "0899829008";
-    function done(){
-      btn.textContent = "Đã sao chép: " + num;
-      setTimeout(function(){ btn.textContent = "Sao chép số tài khoản"; }, 1800);
-    }
+    function done(){ flash(btn, "Đã sao chép", "Sao chép"); }
     function fallback(){
       var t = document.createElement("textarea");
       t.value = num; t.setAttribute("readonly", "");
       t.style.position = "fixed"; t.style.opacity = "0";
       document.body.appendChild(t); t.select();
-      try { document.execCommand("copy"); done(); } catch(e) { btn.textContent = "Số tài khoản: " + num; }
+      try { document.execCommand("copy"); flash(btn, "Đã sao chép", "Sao chép"); }
+      catch(e) { flash(btn, num, "Sao chép"); }
       document.body.removeChild(t);
     }
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(num).then(done, fallback);
     } else { fallback(); }
+  });
+
+  saveBtn.addEventListener("click", function(){
+    if (saveBtn.disabled) return;
+    saveBtn.disabled = true;
+    saveBtn.textContent = "Đang tải...";
+    var reset = function(){ saveBtn.disabled = false; saveBtn.textContent = "Tải ảnh QR"; };
+    var url = qr.getAttribute("src");
+    if (!url) { reset(); return; }
+
+    var img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = function(){
+      try {
+        var size = 960;
+        var c = document.createElement("canvas");
+        c.width = size; c.height = size;
+        var ctx = c.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, size, size);
+        ctx.drawImage(img, 0, 0, size, size);
+        c.toBlob(function(blob){
+          if (!blob) { reset(); window.open(url, "_blank"); return; }
+          var obj = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = obj;
+          a.download = "VietQR-MB-0899829008.png";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function(){ URL.revokeObjectURL(obj); }, 5000);
+          flash(saveBtn, "Đã tải ảnh", "Tải ảnh QR");
+          saveBtn.disabled = false;
+        }, "image/png");
+      } catch(e) { reset(); window.open(url, "_blank"); }
+    };
+    img.onerror = function(){ reset(); window.open(url, "_blank"); };
+    img.src = url;
   });
 })();
 </script>
